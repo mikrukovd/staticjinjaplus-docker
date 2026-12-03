@@ -1,0 +1,17 @@
+FROM python:3.12-slim
+
+ARG SRC_PATH=refs/tags/0.1.1
+ARG SRC_SHA256=30d9424df1eddb73912b0e2ad5375fa2c876c8e30906bec91952dfb75dcf220b
+
+WORKDIR /app
+
+ADD --checksum=sha256:${SRC_SHA256} \
+    https://github.com/MrDave/StaticJinjaPlus/archive/${SRC_PATH}.tar.gz \
+    /tmp/src.tar.gz
+
+RUN tar -xzf /tmp/src.tar.gz -C /app --strip-components=1 \
+    && rm /tmp/src.tar.gz
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+CMD ["python3", "main.py", "--srcpath", "templates_example", "--outpath", "site"]
